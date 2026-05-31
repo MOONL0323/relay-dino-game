@@ -1,0 +1,16 @@
+{
+  "name": "dino-game",
+  "version": "1.0.0",
+  "description": "Chrome offline T-Rex Runner game",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^3.0.0",
+    "jsdom": "^25.0.0",
+    "vitest": "^3.0.0"
+  }
+}

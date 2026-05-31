@@ -1,0 +1,8 @@
+defaults:
+  min_coverage: 80
+  max_retries: 3
+connectors:
+  github:
+    token: ${env.GH_TOKEN}
+  feishu:
+    webhook: https://open.feishu.cn/open-apis/bot/v2/hook/0d87fb65-67e2-44d6-9156-ba8ab48c9e22

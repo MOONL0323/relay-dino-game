@@ -1,0 +1,62 @@
+name: sdlc
+version: "1.0"
+on:
+  - push: {}
+  - event:
+      github:
+        issue_label: "pipeline:dev"
+
+stages:
+  - name: analyze
+    type: agent
+    agent:
+      provider: claude
+      model: opus
+      prompt: "Read the requirements and produce an implementation plan."
+
+  - name: tdd
+    needs: [analyze]
+    type: agent
+    agent:
+      provider: claude
+      model: sonnet
+      prompt: "Write comprehensive tests."
+    gates:
+      - type: coverage
+        min: 80
+
+  - name: develop
+    needs: [tdd]
+    type: agent
+    agent:
+      provider: claude
+      model: sonnet
+      prompt: "Implement the code to pass all tests."
+    retry:
+      max: 3
+      on: [test_failure]
+
+  - name: review
+    needs: [develop]
+    type: agent
+    agent:
+      provider: claude
+      model: haiku
+      prompt: "Review the code for bugs, style, and security."
+    gates:
+      - type: lint
+        command: "golangci-lint run"
+
+  - name: merge
+    type: connector
+    needs: [review]
+    agent:
+      provider: github
+      prompt: "Merge the PR."
+
+  - name: notify
+    type: connector
+    needs: [merge]
+    agent:
+      provider: feishu
+      prompt: "Pipeline completed successfully."
